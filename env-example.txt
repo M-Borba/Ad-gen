@@ -1,0 +1,3 @@
+# Shotstack API Key for video rendering (Sandbox)
+SHOTSTACK_API_KEY=gsEzEIDLFzS90JrYo102DLydrQIRmp1chCGHhUqc
+

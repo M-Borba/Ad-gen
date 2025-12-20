@@ -1,0 +1,193 @@
+'use client'
+
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { videoGenerationSchema, type VideoGenerationInput } from '@/lib/schemas'
+
+export function VideoGenerationForm() {
+  const [formData, setFormData] = useState<VideoGenerationInput>({
+    companyUrl: '',
+    productName: '',
+    centralMessage: '',
+    audience: '',
+  })
+  const [script, setScript] = useState('')
+  const [isGeneratingScript, setIsGeneratingScript] = useState(false)
+  const [isGeneratingVideos, setIsGeneratingVideos] = useState(false)
+  const [errors, setErrors] = useState<Partial<Record<keyof VideoGenerationInput, string>>>({})
+
+  const handleInputChange = (field: keyof VideoGenerationInput, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }))
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  const handleGenerateScript = async () => {
+    const result = videoGenerationSchema.safeParse(formData)
+    if (!result.success) {
+      const fieldErrors: Partial<Record<keyof VideoGenerationInput, string>> = {}
+      result.error.issues.forEach(issue => {
+        const field = issue.path[0] as keyof VideoGenerationInput
+        fieldErrors[field] = issue.message
+      })
+      setErrors(fieldErrors)
+      return
+    }
+
+    setIsGeneratingScript(true)
+    try {
+      const response = await fetch('/api/generate-script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to generate script')
+      }
+
+      const data = await response.json()
+      setScript(data.script)
+    } catch (error) {
+      console.error('Script generation failed:', error)
+      alert('Failed to generate script. Please try again.')
+    } finally {
+      setIsGeneratingScript(false)
+    }
+  }
+
+  const handleGenerateVideos = async () => {
+    if (!script.trim()) {
+      alert('Please generate a script first')
+      return
+    }
+
+    setIsGeneratingVideos(true)
+    try {
+      const response = await fetch('/api/generate-videos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, script }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to generate videos')
+      }
+
+      const data = await response.json()
+      // Handle video generation response - for now just log it
+      console.log('Videos generated:', data)
+      alert('Videos are being generated! Check the results page for updates.')
+    } catch (error) {
+      console.error('Video generation failed:', error)
+      alert('Failed to generate videos. Please try again.')
+    } finally {
+      setIsGeneratingVideos(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Company Information</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="companyUrl">Company URL</Label>
+            <Input
+              id="companyUrl"
+              type="url"
+              placeholder="https://example.com"
+              value={formData.companyUrl}
+              onChange={(e) => handleInputChange('companyUrl', e.target.value)}
+              className={errors.companyUrl ? 'border-red-500' : ''}
+            />
+            {errors.companyUrl && (
+              <p className="text-sm text-red-500 mt-1">{errors.companyUrl}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="productName">Product Name</Label>
+            <Input
+              id="productName"
+              placeholder="Enter your product name"
+              value={formData.productName}
+              onChange={(e) => handleInputChange('productName', e.target.value)}
+              className={errors.productName ? 'border-red-500' : ''}
+            />
+            {errors.productName && (
+              <p className="text-sm text-red-500 mt-1">{errors.productName}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="centralMessage">Central Message</Label>
+            <Textarea
+              id="centralMessage"
+              placeholder="What is the main message you want to convey?"
+              value={formData.centralMessage}
+              onChange={(e) => handleInputChange('centralMessage', e.target.value)}
+              className={errors.centralMessage ? 'border-red-500' : ''}
+            />
+            {errors.centralMessage && (
+              <p className="text-sm text-red-500 mt-1">{errors.centralMessage}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="audience">Target Audience</Label>
+            <Textarea
+              id="audience"
+              placeholder="Describe your target audience"
+              value={formData.audience}
+              onChange={(e) => handleInputChange('audience', e.target.value)}
+              className={errors.audience ? 'border-red-500' : ''}
+            />
+            {errors.audience && (
+              <p className="text-sm text-red-500 mt-1">{errors.audience}</p>
+            )}
+          </div>
+
+          <Button
+            onClick={handleGenerateScript}
+            disabled={isGeneratingScript}
+            className="w-full"
+          >
+            {isGeneratingScript ? 'Generating Script...' : 'Generate Script'}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {script && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Generated Script</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              value={script}
+              onChange={(e) => setScript(e.target.value)}
+              className="min-h-[200px]"
+              placeholder="Edit your script here..."
+            />
+            <Button
+              onClick={handleGenerateVideos}
+              disabled={isGeneratingVideos}
+              className="w-full mt-4"
+            >
+              {isGeneratingVideos ? 'Generating Videos...' : 'Generate 3 Videos'}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+}
+
