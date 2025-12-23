@@ -1,17 +1,19 @@
 import { VideoGenerationInput } from '@/lib/schemas'
 
 export async function generateScript(input: VideoGenerationInput): Promise<string> {
-  // Mock implementation for now - replace with Ollama later
-  const mockScript = `Are you tired of inefficient workflows? Introducing ${input.productName} - the solution that transforms how ${input.audience} work.
+  // Better script structure using all form fields
+  const script = `[Hook] Are you tired of inefficient workflows?
 
-${input.centralMessage}
+[Product Intro] Introducing ${input.productName} - the solution that transforms how ${input.audience} work.
 
-Visit ${input.companyUrl} today and revolutionize your productivity.`
+[Value Prop] ${input.centralMessage}
+
+[CTA] Visit ${input.companyUrl} today and revolutionize your productivity.`
 
   // Simulate API delay
   await new Promise(resolve => setTimeout(resolve, 1000))
 
-  return mockScript
+  return script
 }
 
 export async function generateShotstackJson(script: string, input: VideoGenerationInput, variant: number): Promise<any> {

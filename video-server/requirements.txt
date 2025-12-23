@@ -1,0 +1,21 @@
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# ML Dependencies for video generation
+diffusers>=0.27.0      # Fixes cached_download import error
+torch>=2.1.0           # PyTorch (installed via conda for better compatibility)
+torchvision>=0.16.0    # PyTorch vision (installed via conda)
+transformers>=4.40.0
+accelerate>=0.25.0
+huggingface_hub>=0.20.0  # Compatible with newer diffusers
+
+# Video processing
+imageio[ffmpeg]==2.31.0
+imageio-ffmpeg==0.4.9
+
+# Image processing
+pillow==10.1.0
+
+# Array operations (CRITICAL: must be <2.0.0 for PyTorch compatibility)
+numpy<2.0.0

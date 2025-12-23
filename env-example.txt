@@ -1,3 +1,11 @@
-# Shotstack API Key for video rendering (Sandbox)
-SHOTSTACK_API_KEY=gsEzEIDLFzS90JrYo102DLydrQIRmp1chCGHhUqc
+# Video Generation Configuration
+# Set to 'false' to attempt real video generation (requires compatible ML setup)
+# Currently defaults to true since Transformers.js is not compatible with Next.js
+USE_MOCK_VIDEO=false
+
+# Directory for temporary video processing (frames, etc.)
+TEMP_VIDEO_DIR=./temp_videos
+
+# Python FastAPI video server URL
+VIDEO_SERVER_URL=http://localhost:8001
 

@@ -1,0 +1,30 @@
+# Generated videos
+generated_videos/
+
+# HuggingFace cache (macOS)
+~/
+
+# Model cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Pipenv
+Pipfile.lock
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

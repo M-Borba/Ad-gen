@@ -7,18 +7,29 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { videoGenerationSchema, type VideoGenerationInput } from '@/lib/schemas'
+import { VideoResults } from '@/components/VideoResults'
+
+interface Video {
+  videoId?: string
+  renderId?: string
+  variant: number
+  status?: string
+  videoUrl?: string
+  thumbnailUrl?: string
+}
 
 export function VideoGenerationForm() {
   const [formData, setFormData] = useState<VideoGenerationInput>({
-    companyUrl: '',
-    productName: '',
-    centralMessage: '',
-    audience: '',
+    companyUrl: 'https://superhuman.com/',
+    productName: 'AI powered Email',
+    centralMessage: 'SuperHuman\'s product enables you to reply to your customers faster, improving responsiveness and customer satisfaction and retention.',
+    audience: 'Director or Sales, Director or Business Development, Executive Sales director, Head of Sales, VP of Sales',
   })
   const [script, setScript] = useState('')
   const [isGeneratingScript, setIsGeneratingScript] = useState(false)
   const [isGeneratingVideos, setIsGeneratingVideos] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<keyof VideoGenerationInput, string>>>({})
+  const [generatedVideos, setGeneratedVideos] = useState<Video[]>([])
 
   const handleInputChange = (field: keyof VideoGenerationInput, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -74,18 +85,38 @@ export function VideoGenerationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, script }),
       })
-
+      console.log("response", response)
       if (!response.ok) {
         throw new Error('Failed to generate videos')
       }
 
       const data = await response.json()
-      // Handle video generation response - for now just log it
       console.log('Videos generated:', data)
-      alert('Videos are being generated! Check the results page for updates.')
+      
+      if (data.videos && Array.isArray(data.videos) && data.videos.length > 0) {
+        setGeneratedVideos(data.videos)
+      } else {
+        console.error('Invalid videos data received:', data)
+        alert('Received invalid video data. Please try again.')
+      }
     } catch (error) {
       console.error('Video generation failed:', error)
-      alert('Failed to generate videos. Please try again.')
+
+      // Provide more specific error messages
+      let errorMessage = 'Failed to generate videos. Please try again.'
+      if (error instanceof Error) {
+        if (error.message.includes('SHOTSTACK_API_KEY')) {
+          errorMessage = 'API key not configured. Please add your Shotstack API key to continue.'
+        } else if (error.message.includes('400')) {
+          errorMessage = 'Invalid request format. Please check your inputs and try again.'
+        } else if (error.message.includes('429')) {
+          errorMessage = 'Rate limit exceeded. Please wait a few minutes before trying again.'
+        } else if (error.message.includes('500')) {
+          errorMessage = 'Server error. The video service may be temporarily unavailable.'
+        }
+      }
+
+      alert(errorMessage)
     } finally {
       setIsGeneratingVideos(false)
     }
@@ -179,13 +210,35 @@ export function VideoGenerationForm() {
             />
             <Button
               onClick={handleGenerateVideos}
-              disabled={isGeneratingVideos}
+              disabled={isGeneratingVideos || !script.trim()}
               className="w-full mt-4"
             >
-              {isGeneratingVideos ? 'Generating Videos...' : 'Generate 3 Videos'}
+              {isGeneratingVideos ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Generating Videos...
+                </div>
+              ) : (
+                'Generate 1 Video'
+              )}
             </Button>
+            {!script.trim() && (
+              <p className="text-sm text-gray-500 mt-2 text-center">
+                Generate a script first to create videos
+              </p>
+            )}
           </CardContent>
         </Card>
+      )}
+
+      {generatedVideos.length > 0 && (
+        <VideoResults
+          videos={generatedVideos}
+          script={script}
+          onVideoModified={(modifiedVideo) => {
+            setGeneratedVideos(prev => [...prev, modifiedVideo])
+          }}
+        />
       )}
     </div>
   )
