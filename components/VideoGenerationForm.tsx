@@ -105,9 +105,7 @@ export function VideoGenerationForm() {
       // Provide more specific error messages
       let errorMessage = 'Failed to generate videos. Please try again.'
       if (error instanceof Error) {
-        if (error.message.includes('SHOTSTACK_API_KEY')) {
-          errorMessage = 'API key not configured. Please add your Shotstack API key to continue.'
-        } else if (error.message.includes('400')) {
+        if (error.message.includes('400')) {
           errorMessage = 'Invalid request format. Please check your inputs and try again.'
         } else if (error.message.includes('429')) {
           errorMessage = 'Rate limit exceeded. Please wait a few minutes before trying again.'

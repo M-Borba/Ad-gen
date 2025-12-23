@@ -214,7 +214,7 @@ export function VideoResults({ videos: initialVideos, script = '', onVideoModifi
                   )}
                   {video.error.includes('API key') && (
                     <div className="mt-2">
-                      <p>Check that your Shotstack API key is properly configured.</p>
+                      <p>Check that the video service credentials and configuration are correct.</p>
                     </div>
                   )}
                 </div>

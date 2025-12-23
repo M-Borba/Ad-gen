@@ -134,5 +134,5 @@ The server uses direct **text-to-video** diffusion models to generate short vide
 ## Troubleshooting & Notes
 
 - **Model load failures**: On macOS and other disk-constrained machines, Hugging Face may report `Errno 2` or broken symlinks when reading cached files (e.g., `models--damo-vilab--text-to-video-ms-1.7b`). If that happens, the server falls back to mock video generation; inspect `stderr`/`stdout` logs to confirm the fallback was triggered.
-- **Hardware expectations**: Running the text-to-video model locally comfortably requires at least 8 GB RAM, 10+ GB free disk, and (for GPU) appropriate CUDA libraries. Without those resources, prefer the Shotstack integration or other hosted renderers.
+- **Hardware expectations**: Running the text-to-video model locally comfortably requires at least 8 GB RAM, 10+ GB free disk, and (for GPU) appropriate CUDA libraries. When those resources are not available you can continue working with the provided mock mode or swap in any hosted renderer you prefer.
 - **Alternative models**: For lighter local demos, swap `VIDEO_MODEL` in `main.py` to a smaller open-source checkpoint (e.g., `cerspense/zeroscope_v2_576w`) to reduce RAM/disk usage, but expect lower fidelity.
