@@ -6,6 +6,7 @@ A Next.js application that generates AI-powered video ads by orchestrating the l
 
 - **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS, Shadcn/ui
 - **Backend**: Next.js API Routes
+- **AI Script Generation**: Ollama with llama3:8b-instruct-q4_K_M + template fallback
 - **Video Engine**: Local FastAPI server with Hugging Face diffusion models + mock fallback
 - **Validation**: Zod
 
@@ -26,6 +27,37 @@ npm run video-server
 npm run dev
 ```
 
+## Ollama Setup (Optional - for AI Script Generation)
+
+For enhanced script generation, you can run Ollama locally:
+
+1. Install Ollama:
+```bash
+# macOS
+brew install ollama
+
+# Linux/Windows
+curl -fsSL https://ollama.ai/install.sh | sh
+```
+
+2. Pull the base model:
+```bash
+ollama pull llama3.2:3b
+```
+
+3. Create the custom script generation model:
+```bash
+cd ollama
+ollama create script-model -f Modelfile
+```
+
+4. Test the model (optional):
+```bash
+ollama run ad-script-generator
+```
+
+**Note**: Script generation works with or without Ollama. If Ollama isn't running, the system gracefully falls back to template-based scripts.
+
 ## Free AI Video Generation APIs
 
 Currently the repo ships with the FastAPI pipeline wired up locally. In the future you can swap `services/video.ts` to target any hosted provider if you prefer not to run the server locally.
@@ -35,14 +67,14 @@ Currently the repo ships with the FastAPI pipeline wired up locally. In the futu
 ## Features
 
 - Input company information (URL, product name, message, audience)
-- Generate AI script (currently mock, ready for LLM integration)
+- Generate AI-powered scripts with Ollama (llama3:8b-instruct-q4_K_M) or template fallback
 - Create 3 video variants with different styles
 - Real-time video generation via the FastAPI video server
 
 ## Technical Approach
 
 - **Single-generation pipeline**: `services/video.ts` orchestrates the local FastAPI server (`video-server/`) to run Hugging Face diffusion models when available and falls back to the mock generator otherwise.
-- **Script-first workflow**: data from `VideoGenerationForm` is validated with Zod, turned into a storyboard in `services/ai.ts`, and returned for user edits before any video job is queued.
+- **Script-first workflow**: data from `VideoGenerationForm` is validated with Zod, turned into an AI-generated script via Ollama in `services/ai.ts` (with template fallback), and returned for user edits before any video job is queued.
 - **Three stylistic variants**: the backend reuses the script while tweaking adjectives, pacing, and tone so that each prompt feels distinct.
 - **Graceful fallback**: when the Hugging Face model fails to load (common on macOS due to disk/symlink issues), the backend logs the failure and returns a mock video to keep the UI responsive.
 
@@ -68,6 +100,7 @@ lib/
 ## Key Decisions & Trade-offs
 
 - **FastAPI-first approach**: The Python server gives a reproducible local pipeline; the front-end can fall back to mock renders without requiring any API keys.
+- **Ollama integration with fallback**: AI script generation uses local Ollama when available, gracefully falling back to templates to ensure the feature never breaks.
 - **Mock fallback**: instead of leaving the UI broken when models or GPUs are missing, the project returns scripted placeholders so that product demos and UX flows stay intact.
 - **Strong typing & validation**: by leaning on Next.js, TypeScript, and Zod, the project reduces unexpected failures when feeding prompts into LLMs or external APIs.
 
